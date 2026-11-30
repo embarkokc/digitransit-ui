@@ -10,6 +10,7 @@ import DefaultExport, {
 } from '../../../app/component/ItineraryLegs';
 
 import EndLeg from '../../../app/component/EndLeg';
+import BusLeg from '../../../app/component/BusLeg';
 
 import data from '../test-data/dcw12';
 import dt2831b from '../test-data/dt2831b';
@@ -174,6 +175,109 @@ describe('<ItineraryLegs />', () => {
       );
 
       expect(wrapper.find(EndLeg).prop('realTime')).to.equal(false);
+    });
+  });
+
+  describe('bike on board', () => {
+    const stop = gtfsId => ({ gtfsId, name: 'stop', vehicleMode: 'BUS' });
+    const place = (name, extra = {}) => ({ name, stop: null, ...extra });
+
+    const streetLeg = (mode, startTime, extra = {}) => ({
+      mode,
+      transitLeg: false,
+      realTime: false,
+      rentedBike: false,
+      distance: 800,
+      duration: 240,
+      startTime,
+      endTime: startTime + 240000,
+      from: place('A'),
+      to: { name: 'B', stop: stop('embark:1') },
+      intermediatePlaces: [],
+      ...extra,
+    });
+
+    const busLeg = (startTime, shortName) => ({
+      mode: 'BUS',
+      transitLeg: true,
+      realTime: false,
+      rentedBike: false,
+      distance: 5000,
+      duration: 600,
+      startTime,
+      endTime: startTime + 600000,
+      route: { gtfsId: `embark:${shortName}`, shortName, mode: 'BUS' },
+      trip: { gtfsId: `embark:t${shortName}`, stoptimes: [] },
+      from: { name: 'stop 1', stop: stop('embark:1') },
+      to: { name: 'stop 2', stop: stop('embark:2') },
+      intermediatePlaces: [],
+      intermediatePlace: false,
+    });
+
+    const busFlags = legs => {
+      const wrapper = shallowWithIntl(
+        <ItineraryLegs
+          itinerary={{ legs, endTime: legs[legs.length - 1].endTime }}
+          toggleCanceledLegsBanner={() => {}}
+          waitThreshold={180}
+        />,
+        { context: mockContext },
+      );
+      return wrapper.find(BusLeg).map(bus => bus.prop('withBikeOnBoard'));
+    };
+
+    const t0 = 1529588565000;
+
+    it("should flag a bus leg reached on the rider's own bike", () => {
+      expect(
+        busFlags([
+          streetLeg('BICYCLE', t0),
+          busLeg(t0 + 240000, '011'),
+          streetLeg('BICYCLE', t0 + 840000),
+        ]),
+      ).to.deep.equal([true]);
+    });
+
+    it('should flag every bus leg after a transfer while the rider has the bike', () => {
+      expect(
+        busFlags([
+          streetLeg('BICYCLE', t0),
+          busLeg(t0 + 240000, '011'),
+          streetLeg('WALK', t0 + 840000),
+          busLeg(t0 + 1080000, '013'),
+          streetLeg('BICYCLE', t0 + 1680000),
+        ]),
+      ).to.deep.equal([true, true]);
+    });
+
+    it('should not flag a bus leg reached on foot', () => {
+      expect(
+        busFlags([streetLeg('WALK', t0), busLeg(t0 + 240000, '011')]),
+      ).to.deep.equal([false]);
+    });
+
+    it('should not flag a bus leg reached on a rented bike', () => {
+      expect(
+        busFlags([
+          streetLeg('BICYCLE', t0, { rentedBike: true }),
+          busLeg(t0 + 240000, '011'),
+        ]),
+      ).to.deep.equal([false]);
+    });
+
+    it('should not flag a bus leg after the bike was left at a bike park', () => {
+      const bikePark = {
+        name: 'Bike park',
+        stop: null,
+        bikePark: { bikeParkId: '1' },
+      };
+      expect(
+        busFlags([
+          streetLeg('BICYCLE', t0, { to: bikePark }),
+          streetLeg('WALK', t0 + 240000, { from: bikePark }),
+          busLeg(t0 + 480000, '011'),
+        ]),
+      ).to.deep.equal([false]);
     });
   });
 });

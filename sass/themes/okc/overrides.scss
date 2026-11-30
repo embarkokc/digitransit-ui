@@ -1137,6 +1137,18 @@ div.origin-popup {
   color: $gray;
   margin-top: initial;
 }
+.row.itinerary-row .itinerary-instruction-column .bike-on-board-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: $black;
+  font-size: $font-size-normal;
+  .icon {
+    flex-shrink: 0;
+    fill: $gray;
+  }
+}
 .small-2 {
     width: 25%;
 }

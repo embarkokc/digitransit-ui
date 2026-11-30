@@ -968,4 +968,55 @@ describe('<TransitLeg />', () => {
     });
     expect(wrapper.find('.description').text()).to.equal('unknown header');
   });
+
+  describe('bike on board', () => {
+    const render = extraProps =>
+      shallowWithIntl(
+        <TransitLeg
+          {...defaultProps}
+          {...extraProps}
+          mode="BUS"
+          leg={{
+            from: { name: 'Transit Center-BAY C', stop: {} },
+            duration: 600,
+            intermediatePlaces: [],
+            route: { gtfsId: 'embark:011', shortName: '011' },
+            startTime: 1540989960000,
+            to: { name: 'Testitie', stop: {} },
+            trip: {
+              gtfsId: 'embark:t011',
+              pattern: { code: 'embark:011:0:01' },
+              tripHeadsign: 'Downtown',
+            },
+            interlineWithPreviousLeg: false,
+          }}
+        />,
+        {
+          context: {
+            ...mockContext,
+            config: {
+              itinerary: {},
+              zones: { itinerary: false },
+              colors: { primary: '#007ac9' },
+              feedIds: ['embark'],
+            },
+            focusFunction: () => () => {},
+          },
+        },
+      );
+
+    it('should tell the rider to take their bike on board', () => {
+      const info = render({ withBikeOnBoard: true }).find(
+        '.bike-on-board-info',
+      );
+      expect(info).to.have.lengthOf(1);
+      expect(info.find('FormattedMessage').prop('id')).to.equal(
+        'itinerary-bike-on-board',
+      );
+    });
+
+    it('should not mention the bike otherwise', () => {
+      expect(render({}).find('.bike-on-board-info')).to.have.lengthOf(0);
+    });
+  });
 });

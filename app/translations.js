@@ -1111,6 +1111,7 @@ const translations = {
     inquiry: 'How did you find the new Journey Planner? Please tell us!',
     instructions: 'Instructions',
     'is-open': 'Open:',
+    'itinerary-bike-on-board': 'Take your bike on board',
     'itinerary-details.biking-leg':
       'At {time} cycle {distance} from {origin} to {to} {destination}. Estimated time {duration}',
     'itinerary-details.car-leg':

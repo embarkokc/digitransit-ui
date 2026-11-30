@@ -2,6 +2,8 @@ import { expect } from 'chai';
 import { describe, it } from 'mocha';
 
 import defaultConfig from '../../../app/configurations/config.default';
+import okcConfig from '../../../app/configurations/config.okc';
+import configMerger from '../../../app/util/configMerger';
 import * as utils from '../../../app/util/planParamUtil';
 import { setCustomizedSettings } from '../../../app/store/localStorage';
 
@@ -340,6 +342,45 @@ describe('planParamUtil', () => {
       );
       const { allowedBikeRentalNetworks } = params;
       expect(allowedBikeRentalNetworks).to.deep.equal(['foo']);
+    });
+
+    it('should not query bike and park itineraries when the config disables them, even with includePublicWithBikePlan', () => {
+      setCustomizedSettings({ includeBikeSuggestions: true });
+      const params = utils.preparePlanParams(
+        {
+          ...defaultConfig,
+          showBikeAndPublicItineraries: true,
+          showBikeAndParkItineraries: false,
+          includePublicWithBikePlan: true,
+        },
+        false,
+      )(...defaultProps);
+      expect(params.showBikeAndPublicItineraries).to.equal(true);
+      expect(params.showBikeAndParkItineraries).to.equal(false);
+    });
+
+    it('should query bike and public but not bike and park itineraries for okc', () => {
+      setCustomizedSettings({ includeBikeSuggestions: true });
+      const params = utils.preparePlanParams(
+        { ...configMerger(defaultConfig, okcConfig), modePolygons: {} },
+        false,
+      )(...defaultProps);
+      expect(params.showBikeAndPublicItineraries).to.equal(true);
+      expect(params.showBikeAndParkItineraries).to.equal(false);
+    });
+
+    it('should query bike and park itineraries with bike suggestions when the config enables them with includePublicWithBikePlan', () => {
+      setCustomizedSettings({ includeBikeSuggestions: true });
+      const params = utils.preparePlanParams(
+        {
+          ...defaultConfig,
+          showBikeAndPublicItineraries: true,
+          showBikeAndParkItineraries: true,
+          includePublicWithBikePlan: true,
+        },
+        false,
+      )(...defaultProps);
+      expect(params.showBikeAndParkItineraries).to.equal(true);
     });
   });
 

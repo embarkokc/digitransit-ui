@@ -195,6 +195,7 @@ class TransitLeg extends React.Component {
       lang,
       omitDivider,
       interliningLegs,
+      withBikeOnBoard,
     } = this.props;
     const { config, intl } = this.context;
     const routeId = leg.route.gtfsId;
@@ -455,6 +456,15 @@ class TransitLeg extends React.Component {
             </Link>
             <div className="headsign">{headsign}</div>
           </div>
+          {withBikeOnBoard && (
+            <div className="bike-on-board-info">
+              <Icon img="icon-icon_cyclist" />
+              <FormattedMessage
+                id="itinerary-bike-on-board"
+                defaultMessage="Take your bike on board"
+              />
+            </div>
+          )}
           {(alertSeverityLevel === AlertSeverityLevelType.Warning ||
             alertSeverityLevel === AlertSeverityLevelType.Severe ||
             alertSeverityLevel === AlertSeverityLevelType.Unknown) && (
@@ -694,11 +704,13 @@ TransitLeg.propTypes = {
   children: PropTypes.node.isRequired,
   lang: PropTypes.string.isRequired,
   omitDivider: PropTypes.bool,
+  withBikeOnBoard: PropTypes.bool,
 };
 
 TransitLeg.defaultProps = {
   omitDivider: false,
   interliningLegs: [],
+  withBikeOnBoard: false,
 };
 
 TransitLeg.contextTypes = {

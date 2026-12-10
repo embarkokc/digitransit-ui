@@ -70,7 +70,7 @@ describe('<ItinerarySummaryListContainer />', () => {
     expect(wrapper.isEmptyRender()).to.equal(false);
   });
 
-  it('should give the bike and public subtitle a readable default message', () => {
+  it('should tell riders to take their bike on board in the bike and public subtitle', () => {
     // The translation id is built from the itinerary modes, and only the rail
     // and subway variants exist. A bus network therefore always falls back to
     // the defaultMessage, so that string is what riders actually read.
@@ -103,7 +103,6 @@ describe('<ItinerarySummaryListContainer />', () => {
     expect(subtitle.prop('translationId')).to.equal(
       'itinerary-summary.bikeAndPublic-bus-title',
     );
-    expect(subtitle.prop('defaultMessage')).to.contain('&');
-    expect(subtitle.prop('defaultMessage')).to.not.contain('u0026');
+    expect(subtitle.prop('defaultMessage')).to.equal('Take your bike on board');
   });
 });

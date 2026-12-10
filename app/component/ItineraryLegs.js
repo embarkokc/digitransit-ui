@@ -136,6 +136,12 @@ class ItineraryLegs extends React.Component {
       const isNextLegInterlining = nextLeg
         ? nextLeg.interlineWithPreviousLeg
         : false;
+      // The rider still has their own bike, so it boards with them
+      const withBikeOnBoard =
+        !bikeParked &&
+        compressedLegs
+          .slice(0, j)
+          .some(l => l.mode === 'BICYCLE' && !l.rentedBike);
       const bikePark = previousLeg?.to.bikePark;
       const carPark = previousLeg?.to.carPark;
       const fromBikePark = leg?.from.bikePark;
@@ -230,6 +236,7 @@ class ItineraryLegs extends React.Component {
             leg={leg}
             interliningLegs={interliningLegs}
             focusAction={this.focus(leg.from)}
+            withBikeOnBoard={withBikeOnBoard}
           />,
         );
       } else if (leg.mode === 'TRAM' && !leg.interlineWithPreviousLeg) {
@@ -239,6 +246,7 @@ class ItineraryLegs extends React.Component {
             leg={leg}
             interliningLegs={interliningLegs}
             focusAction={this.focus(leg.from)}
+            withBikeOnBoard={withBikeOnBoard}
           />,
         );
       } else if (leg.mode === 'FERRY' && !leg.interlineWithPreviousLeg) {
@@ -248,6 +256,7 @@ class ItineraryLegs extends React.Component {
             leg={leg}
             interliningLegs={interliningLegs}
             focusAction={this.focus(leg.from)}
+            withBikeOnBoard={withBikeOnBoard}
           />,
         );
       } else if (leg.mode === 'FUNICULAR' && !leg.interlineWithPreviousLeg) {

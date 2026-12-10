@@ -121,7 +121,7 @@ function ItinerarySummaryListContainer(
             translationId={`itinerary-summary.bikeAndPublic-${allModes
               .sort()
               .join('-')}-title`}
-            defaultMessage="Biking & public transport"
+            defaultMessage="Take your bike on board"
             key="itinerary-summary.bikeAndPublic-title"
           />,
         );

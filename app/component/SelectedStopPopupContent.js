@@ -14,9 +14,11 @@ const SelectedStopPopupContent = ({ stop }, { router, match }) => {
   // EMBARK: Bike stations should not be labeled as Stop. As stop has no type,
   // we recur to pathname to detect if selected stop is bike station :-/
   const { pathname } = location;
-  const stopHeader = pathname.startsWith('/bikestations')
-    ? 'Bike station'
-    : `Stop ${stop.code}`;
+  // Some EMBARK stops have no stop_code (optional in GTFS)
+  let stopHeader = stop.code ? `Stop ${stop.code}` : 'Stop';
+  if (pathname.startsWith('/bikestations')) {
+    stopHeader = 'Bike station';
+  }
 
   return (
     <div className="origin-popup">

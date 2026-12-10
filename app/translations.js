@@ -1029,7 +1029,7 @@ const translations = {
     'departures-by-hour': 'Departures by hour',
     'departures-by-hour-minutes-route': '(minutes/route)',
     'departures-not-found':
-      'Unfortunately, no timetable was found for the stop you selected',
+      'No scheduled lines are passing through this stop at this time. Try selecting another stop or adjusting your travel time.',
     'departures-not-found-time-threshold':
       'Unfortunately, no timetable was found for the stop you selected. It is possible that the day you searched for is too ar in the future. Please try again nearer to the time of your journey',
     description: 'Find public transport services to locations near and far.',

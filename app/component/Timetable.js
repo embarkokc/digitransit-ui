@@ -87,7 +87,9 @@ class Timetable extends React.Component {
     const fallbackRoute = Object.values(options)[0]?.value;
     this.setState({
       showRoutes:
-        this.context.match.location.query.routes?.split(',') || fallbackRoute,
+        this.context.match.location.query.routes?.split(',') ||
+        fallbackRoute ||
+        [],
     });
   };
 

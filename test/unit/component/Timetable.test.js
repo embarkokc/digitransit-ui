@@ -6,6 +6,7 @@ import { mockContext } from '../helpers/mock-context';
 import Timetable from '../../../app/component/Timetable';
 import TimetableRow from '../../../app/component/TimetableRow.okc';
 import SecondaryButton from '../../../app/component/SecondaryButton';
+import TimeTableOptionsPanel from '../../../app/component/TimeTableOptionsPanel.okc';
 import { shallowWithIntl } from '../helpers/mock-intl-enzyme';
 import * as timetables from '../../../app/configurations/timetableConfigUtils';
 
@@ -118,6 +119,27 @@ describe('<Timetable />', () => {
     expect(
       wrapper.find(TimetableRow).prop('stoptimes')[0].scheduledDeparture,
     ).to.equal(33000);
+  });
+
+  it('should select no routes when the stop has no departures on the service date', () => {
+    // A stop whose routes don't run that day (e.g. a seasonal ferry stop)
+    // has no route options; selecting the first one crashed the page.
+    const noServiceProps = {
+      ...props,
+      stop: { ...props.stop, stoptimesForServiceDate: [] },
+    };
+    const wrapper = shallowWithIntl(<Timetable {...noServiceProps} />, {
+      context: {
+        ...mockContext,
+        config: {
+          URL: {},
+        },
+      },
+    });
+    expect(wrapper.state('showRoutes')).to.deep.equal([]);
+    expect(
+      wrapper.find(TimeTableOptionsPanel).prop('showRoutes'),
+    ).to.deep.equal([]);
   });
 
   it('should set valid stopPDFURL for StopPageActionBar', () => {
